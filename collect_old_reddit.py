@@ -16,9 +16,9 @@ HEADERS = {
     "User-Agent": "Mozilla/5.0 AI201 TakeMeter student project"
 }
 
-MAX_POST_PAGES = 8
-MAX_THREADS_TO_VISIT = 80
-MAX_EXAMPLES = 260
+MAX_POST_PAGES = 15
+MAX_THREADS_TO_VISIT = 160
+MAX_EXAMPLES = 500
 
 def clean_text(text):
     text = html.unescape(text or "")
