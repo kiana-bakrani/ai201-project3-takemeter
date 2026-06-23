@@ -2,144 +2,139 @@
 
 ## Project Overview
 
-For this project, I am building TakeMeter, a text classifier that evaluates discourse quality in an online community. I chose the Reddit community r/csMajors because it is a public, text-heavy community where computer science students discuss internships, recruiting, classes, projects, burnout, rejection, and career uncertainty.
+For this project, I am building TakeMeter, a text classifier that evaluates discourse quality in an online community. I chose the Reddit community r/csMajors because it is a public, text-heavy community where computer science students discuss internships, recruiting, classes, projects, burnout, rejection, resumes, interviews, and career uncertainty.
 
-This community is a good fit for a classification task because the discourse is varied. Some posts give useful advice, some describe personal experiences, some make broad claims about the CS job market, and others are mainly emotional reactions. These distinctions matter because people in the community often look for useful guidance, but the subreddit also contains anxiety-driven posts and unsupported claims that can shape how students feel about their career options.
+This community is a good fit for a classification task because the discourse is varied. Many posts ask for advice, some posts give explanations or recommendations, and others mainly share opinions, reactions, anxiety, or personal experiences. These distinctions matter because people in r/csMajors often use the community to decide what to do next in school, recruiting, or interview preparation.
 
 ## Community
 
 Chosen community: r/csMajors
 
-I chose r/csMajors because it is active and focused on computer science student experiences. The community has many posts and comments about internships, job applications, interviews, resumes, school, projects, LeetCode, rejections, and recruiting. This creates enough variation for a discourse-quality classifier because not every post is trying to do the same thing.
+I chose r/csMajors because it is active and focused on computer science student experiences. The community has many public posts and comments about internships, job applications, interviews, resumes, school, projects, LeetCode, rejections, recruiting timelines, and career anxiety.
 
-A useful classifier for this community should not only decide whether a post is “good” or “bad.” Instead, it should identify what kind of discourse the post represents: advice, experience, unsupported opinion, or emotional reaction.
+A useful classifier for this community should not only decide whether a post is “good” or “bad.” Instead, it should identify the role a post plays in the discussion: asking for help, giving advice or explanation, or expressing an opinion/reaction.
 
-## Labels
+## Final Label Taxonomy
 
-I will use four mutually exclusive labels:
+After collecting and reading real r/csMajors examples, I revised my original four-label taxonomy into a cleaner three-label taxonomy. The real data had many posts asking for help, so the final labels are designed around the most common discourse patterns in the community.
 
-### 1. actionable_advice
+I will use three mutually exclusive labels:
 
-Definition: A post or comment is labeled `actionable_advice` if it gives specific advice, steps, resources, or recommendations that another CS student could realistically act on.
+## 1. help_request
 
-Clear example 1:
-“Apply to smaller local companies too, not just FAANG. I got more responses after changing my search to include local IT internships and university research labs.”
-
-Clear example 2:
-“Before your technical interview, review arrays, hash maps, two pointers, and basic graph traversal. Then do mock interviews instead of only solving problems alone.”
-
-Possible uncertain example:
-“Just keep applying and fix your resume.”
-
-Decision:
-This is only `actionable_advice` if the post includes enough specific detail to act on. If it is vague motivation without concrete steps, I will label it as `emotional_reaction` or `unsupported_take`, depending on the wording.
-
-### 2. personal_experience
-
-Definition: A post or comment is labeled `personal_experience` if it mainly shares the writer’s own experience with classes, internships, recruiting, interviews, rejection, burnout, or school.
+Definition: A post is labeled `help_request` if it asks the community for advice, feedback, reassurance, clarification, or information.
 
 Clear example 1:
-“I applied to around 120 internships last semester and only got two interviews. After adding my class project and research experience to my resume, I started getting more callbacks.”
+“Third-year student, know Python, built and deployed SaaS projects, want an internship in the next 2 months. What should I focus on?”
 
 Clear example 2:
-“I failed my first technical interview because I froze on a simple array problem. After that, I practiced explaining my thought process out loud.”
+“When do new grad SWE interviews actually start for the fall 2026 cycle?”
 
-Possible uncertain example:
-“I got rejected from every internship, so the market is impossible.”
+Difficult example:
+“Here’s how I’m currently thinking about my future. What perspective might I be missing?”
 
 Decision:
-If the post mostly describes what happened to the writer, I will label it `personal_experience`. If the personal story is mainly used to make a broad unsupported claim, I will label it `unsupported_take`.
+Even though the post includes personal background, the main purpose is asking the community for feedback, so I label it `help_request`.
 
-### 3. unsupported_take
+## 2. advice_or_explanation
 
-Definition: A post or comment is labeled `unsupported_take` if it makes a broad claim or strong opinion about CS, internships, recruiting, companies, school, or the job market without enough evidence or explanation.
+Definition: A post is labeled `advice_or_explanation` if it gives advice, explanation, warnings, steps, recommendations, or useful information to others.
 
 Clear example 1:
-“CS is completely dead now. Nobody should major in it anymore.”
+“You need more content related to the skills listed in the job descriptions, and your resume should put projects or experience before less important sections.”
 
 Clear example 2:
-“If you do not go to a top school, you have basically no chance of getting an internship.”
+“If you are still getting wrecked in interviews after months of prep, the issue might not be what you are studying. Practice explaining your reasoning out loud and reviewing mistakes.”
 
-Possible uncertain example:
-“The market is bad because I applied to 200 jobs and got no interviews.”
+Difficult example:
+“I feel like your resume has too much going on and I do not know where to start.”
 
 Decision:
-This is difficult because it includes personal experience, but the final claim generalizes from one person’s situation to the whole market. If the main purpose is to make a broad conclusion without strong evidence, I will label it `unsupported_take`.
+This is borderline because it is subjective, but it is still feedback directed at another person. I label it `advice_or_explanation` if the post gives useful explanation or critique to someone else.
 
-### 4. emotional_reaction
+## 3. opinion_or_reaction
 
-Definition: A post or comment is labeled `emotional_reaction` if it mainly expresses stress, frustration, excitement, fear, doom, relief, or another emotion without giving much advice or argument.
+Definition: A post is labeled `opinion_or_reaction` if it mainly expresses a personal experience, emotion, rant, broad opinion, anxiety, frustration, excitement, or reflection.
 
 Clear example 1:
-“I am so tired of applying. I feel like I’m doing everything wrong.”
+“I’m losing all hope in the job search and need motivation.”
 
 Clear example 2:
-“I finally got an internship offer. I actually cannot believe it.”
+“Vibe coding as a CS major doesn’t make sense.”
 
-Possible uncertain example:
-“I got rejected again and I think I’m not good enough for CS.”
+Difficult example:
+“CS junior with no resume, no standout projects, nothing. 3.5 GPA.”
 
 Decision:
-If the focus is mainly the person’s feeling in the moment, I will label it `emotional_reaction`. If the post includes a detailed story about what happened, I will label it `personal_experience`.
+This does not clearly ask for advice and does not give advice to others. It mainly expresses the writer’s situation and anxiety, so I label it `opinion_or_reaction`.
 
 ## Label Decision Rules
 
-When a post feels like it could fit multiple labels, I will use this priority order:
+I will use this priority order:
 
-1. If it gives clear steps, advice, resources, or recommendations, label it `actionable_advice`.
-2. Else if it mainly tells what happened to the writer, label it `personal_experience`.
-3. Else if it makes a broad claim or strong opinion without enough evidence, label it `unsupported_take`.
-4. Else if it mainly expresses emotion, label it `emotional_reaction`.
-
-This priority order should help keep the labels mutually exclusive.
+1. If the post is mainly asking a question or requesting advice/info, label it `help_request`.
+2. Else if the post gives concrete advice, warnings, explanations, or recommendations, label it `advice_or_explanation`.
+3. Else label it `opinion_or_reaction`.
 
 ## Hard Edge Cases
 
-The hardest anticipated edge case is a post that combines personal experience with a broad claim about the CS job market.
+The hardest edge case is a post that gives background and then asks a question.
 
 Example:
-“I applied to 300 internships and got zero offers. CS is cooked and nobody can get hired anymore.”
+“I am a junior with Python projects and no internship. I want an internship in the next two months. What should I focus on?”
 
 Possible labels:
-- `personal_experience`, because the writer describes their own recruiting result.
-- `unsupported_take`, because the writer makes a broad claim about the entire CS market.
-- `emotional_reaction`, because the tone is frustrated and discouraged.
+- `opinion_or_reaction`, because the writer shares their personal situation.
+- `help_request`, because the main purpose is asking what to do.
 
 Decision:
-I would label this as `unsupported_take` because the post uses one personal experience to make a broad claim about the entire field. If the same post focused on the writer’s process, timeline, resume changes, or interview experience, I would label it `personal_experience`. If it mainly expressed sadness or panic without a broad claim, I would label it `emotional_reaction`.
+I label this as `help_request` because the main purpose is to ask the community for advice.
 
-Another difficult case is advice that is too vague.
+Another difficult case is feedback that sounds like an opinion.
 
 Example:
-“Just grind LeetCode and network.”
+“I feel like your resume has too much going on. I do not know where to start.”
 
 Possible labels:
-- `actionable_advice`, because it tells people what to do.
-- `unsupported_take`, because it is a broad claim without explanation.
+- `opinion_or_reaction`, because the writer says “I feel.”
+- `advice_or_explanation`, because it gives feedback to another person.
 
 Decision:
-I would label this as `unsupported_take` unless the post gives more specific steps, such as what topics to study, how often to practice, or how to network.
+I label this as `advice_or_explanation` when the comment is directed at helping another user understand or improve something.
+
+A third difficult case is a post that shares a personal story without directly asking for help.
+
+Example:
+“I’m losing all hope in the job search and need motivation.”
+
+Possible labels:
+- `help_request`, because the writer says they need motivation.
+- `opinion_or_reaction`, because the main content is emotional reaction.
+
+Decision:
+I label this as `opinion_or_reaction` because the post mainly expresses discouragement rather than asking a specific question.
 
 ## Data Collection Plan
 
-I will collect at least 200 public posts or comments from r/csMajors. I will use only public content and will not collect private messages, private servers, or anything behind authentication.
+I collected public posts and comments from r/csMajors using old Reddit HTML pages. I did not collect usernames, private messages, or content behind authentication.
 
-I will save the dataset as a single CSV file named `takemeter_dataset.csv` with at least these columns:
+The final dataset is saved as:
+
+`takemeter_dataset.csv`
+
+The CSV has three columns:
 
 - `text`: the post or comment text
-- `label`: one of the four label strings
-- `notes`: optional notes for difficult or borderline examples
+- `label`: one of the three final label strings
+- `notes`: notes about the labeling rule used
 
-Target label distribution:
+The final dataset has 200 labeled examples:
 
-- `actionable_advice`: about 50 examples
-- `personal_experience`: about 50 examples
-- `unsupported_take`: about 50 examples
-- `emotional_reaction`: about 50 examples
+- `help_request`: 70 examples
+- `opinion_or_reaction`: 70 examples
+- `advice_or_explanation`: 60 examples
 
-I will aim for balance, but exact equality is not required. If one label has more than 70% of the dataset, I will collect more examples from the underrepresented labels before training. If one label is underrepresented, I will search for posts and comments that are more likely to contain that discourse type, such as advice threads for `actionable_advice` or rejection/burnout threads for `emotional_reaction`.
-
-The starter notebook will handle the train, validation, and test split automatically, so I will keep the dataset as one complete labeled CSV file.
+This distribution is balanced enough for training because no label accounts for more than 70% of the dataset.
 
 ## Evaluation Metrics
 
@@ -153,7 +148,7 @@ The metrics I will use are:
 - Per-class F1 score: to balance precision and recall for each label.
 - Confusion matrix: to see which labels are being confused with each other.
 
-Accuracy alone is not enough because the dataset may not be perfectly balanced. A model could perform well overall while doing poorly on one label, especially if that label has fewer examples. Per-class metrics are important because each label represents a different kind of discourse in the community.
+Accuracy alone is not enough because a model could do well overall while performing poorly on one label. Per-class metrics are important because each label represents a different discourse role in the community.
 
 ## Definition of Success
 
@@ -162,25 +157,25 @@ A useful classifier should perform better than the zero-shot Groq baseline and s
 My target success criteria are:
 
 - Fine-tuned model overall accuracy of at least 70%.
-- Fine-tuned model improves over the zero-shot baseline by at least 5 percentage points.
+- Fine-tuned model improves over the zero-shot Groq baseline by at least 5 percentage points.
 - Each label has an F1 score of at least 0.60.
 - The confusion matrix should not show one label being ignored entirely.
 
-For a real community tool, I would consider the model “good enough” only if it consistently separates actionable advice from unsupported takes and emotional reactions. The most important practical goal is helping identify posts that are actually useful to students.
+For a real community tool, I would consider the model useful if it can reliably separate posts asking for help from posts giving advice or explanation. That distinction matters because a community tool could use it to route unanswered questions, surface helpful explanations, or analyze what kind of discussion dominates the subreddit.
 
 ## AI Tool Plan
 
 ### Label stress-testing
 
-I will use an AI tool to stress-test my label definitions before labeling the full dataset. I will give the AI my four label definitions and ask it to generate 5–10 borderline r/csMajors-style posts. If I cannot classify those examples cleanly, I will revise the label definitions or decision rules before labeling 200 examples.
+I used AI assistance to stress-test the label definitions by generating borderline examples and checking whether the labels could handle them. When real r/csMajors data showed that many posts were help-seeking questions, I revised the taxonomy from four labels to three labels.
 
 ### Annotation assistance
 
-I may use an LLM to pre-label some examples, but I will manually review every label before adding it to the final dataset. If I use pre-labeling, I will disclose it in the README and track it in the `notes` column. I will not treat AI labels as final without human review.
+I used scripts to pre-label examples using rule-based patterns. I then spot-checked the outputs, found errors, revised the labels, and rebuilt the dataset with cleaner rules. The final README will disclose that labeling assistance was used and manually reviewed.
 
 ### Failure analysis
 
-After training, I will give an AI tool a list of wrong predictions and ask it to identify possible patterns, such as short posts, sarcasm, vague advice, or confusion between personal experience and unsupported takes. I will then verify those patterns myself by rereading the examples before including them in the README.
+After training, I will give the wrong predictions to an AI tool and ask it to identify possible patterns, such as questions being confused with emotional reactions or advice being confused with opinion. I will verify those patterns myself before writing them in the README.
 
 ## Stretch Features
 
